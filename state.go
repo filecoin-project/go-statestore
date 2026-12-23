@@ -18,6 +18,9 @@ type StoredState struct {
 }
 
 func (st *StoredState) End() error {
+	if st.ds == nil {
+		return xerrors.Errorf("state has already ended")
+	}
 	has, err := st.ds.Has(context.TODO(), st.name)
 	if err != nil {
 		return err
@@ -35,6 +38,9 @@ func (st *StoredState) End() error {
 }
 
 func (st *StoredState) Get(out cbg.CBORUnmarshaler) error {
+	if st.ds == nil {
+		return xerrors.Errorf("state has already ended")
+	}
 	val, err := st.ds.Get(context.TODO(), st.name)
 	if err != nil {
 		if errors.Is(err, datastore.ErrNotFound) {
@@ -52,6 +58,9 @@ func (st *StoredState) Mutate(mutator interface{}) error {
 }
 
 func (st *StoredState) mutate(mutator func([]byte) ([]byte, error)) error {
+	if st.ds == nil {
+		return xerrors.Errorf("state has already ended")
+	}
 	has, err := st.ds.Has(context.TODO(), st.name)
 	if err != nil {
 		return err
